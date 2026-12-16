@@ -539,6 +539,8 @@
         picker.appendChild(o);
       });
       picker.hidden = state.stores.length < 2;
+      var nameInput = $('#shopNameInput');
+      if (nameInput) nameInput.hidden = state.stores.length >= 2;
     }
   }
   function addStore() {
