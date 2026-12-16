@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://ktown999.github.io/shiftbridge/sitemap.xml
