@@ -130,11 +130,9 @@
   .hero-meta{display:flex; flex-wrap:wrap; gap:8px 18px; margin-top:18px; font-size:13.5px; color:var(--muted)}
   .hero-meta span{display:inline-flex; align-items:center; gap:6px}
   .hero-meta span::before{content:"✓"; color:var(--ok); font-weight:800}
-  .hero-why{display:grid; gap:8px; margin-top:20px}
-  @media (min-width:640px){ .hero-why{grid-template-columns:repeat(3,1fr); gap:9px} }
-  .hero-why li{background:#fff; border:1px solid var(--line); border-radius:12px; padding:11px 12px; box-shadow:var(--shadow-sm)}
-  .hero-why b{display:block; color:var(--ink); font-size:13.5px; font-weight:800; margin-bottom:3px}
-  .hero-why span{display:block; font-size:12.4px; color:#5a6a62; line-height:1.5}
+  .hero-why{display:grid; gap:7px; margin-top:18px; max-width:38em}
+  .hero-why li{background:#fff; border:1px solid var(--line); border-radius:11px; padding:9px 12px; box-shadow:var(--shadow-sm); font-size:13.2px; line-height:1.5; color:#5a6a62}
+  .hero-why b{color:var(--ink); font-weight:800; margin-right:5px}
 
   /* hero board card */
   .board{background:#fff; border:1px solid var(--line); border-radius:20px; box-shadow:var(--shadow); overflow:hidden}

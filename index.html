@@ -130,11 +130,9 @@
   .hero-meta{display:flex; flex-wrap:wrap; gap:8px 18px; margin-top:18px; font-size:13.5px; color:var(--muted)}
   .hero-meta span{display:inline-flex; align-items:center; gap:6px}
   .hero-meta span::before{content:"✓"; color:var(--ok); font-weight:800}
-  .hero-why{display:grid; gap:8px; margin-top:20px}
-  @media (min-width:640px){ .hero-why{grid-template-columns:repeat(3,1fr); gap:9px} }
-  .hero-why li{background:#fff; border:1px solid var(--line); border-radius:12px; padding:11px 12px; box-shadow:var(--shadow-sm)}
-  .hero-why b{display:block; color:var(--ink); font-size:13.5px; font-weight:800; margin-bottom:3px}
-  .hero-why span{display:block; font-size:12.4px; color:#5a6a62; line-height:1.5}
+  .hero-why{display:grid; gap:7px; margin-top:18px; max-width:38em}
+  .hero-why li{background:#fff; border:1px solid var(--line); border-radius:11px; padding:9px 12px; box-shadow:var(--shadow-sm); font-size:13.2px; line-height:1.5; color:#5a6a62}
+  .hero-why b{color:var(--ink); font-weight:800; margin-right:5px}
 
   /* hero board card */
   .board{background:#fff; border:1px solid var(--line); border-radius:20px; box-shadow:var(--shadow); overflow:hidden}
@@ -478,9 +476,9 @@
           <a class="btn btn-outline btn-lg" href="#features">어떻게 계산되나요</a>
         </div>
         <ul class="hero-why">
-          <li><b>가입도 서버도 없습니다</b><span>직원 이름·생년월일·시급·급여가 이 브라우저 안에서만 계산되고 저장됩니다.</span></li>
-          <li><b>산출식과 법 조문까지</b><span>주휴 22.4시간이 왜 나왔는지, 명세서에 계산식과 근거 조문이 함께 찍힙니다.</span></li>
-          <li><b>카톡에 붙이는 근무표</b><span>주간 근무표를 단톡방에 그대로 붙여넣을 수 있게 한 번에 복사됩니다.</span></li>
+          <li><b>가입도 서버도 없습니다</b><span>직원 이름·시급·급여가 이 브라우저 밖으로 나가지 않습니다.</span></li>
+          <li><b>산출식과 법 조문까지</b><span>주휴 22.4시간이 왜 나왔는지 명세서에 함께 찍힙니다.</span></li>
+          <li><b>카톡에 붙이는 근무표</b><span>주간 근무표를 단톡방에 그대로 붙여넣게 복사됩니다.</span></li>
         </ul>
         <div class="hero-meta">
           <span>설치·회원가입 없음</span>
