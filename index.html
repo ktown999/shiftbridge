@@ -276,13 +276,14 @@
   input.inp:focus, select.inp:focus, textarea.inp:focus{border-color:var(--sage-d); outline:none; box-shadow:0 0 0 3px rgba(93,117,104,.12)}
   .inp.sm{padding:6px 8px; font-size:13px}
   .field{display:grid; gap:5px}
+  .field > .seg{justify-self:start}
   .field > label, .lbl{font-size:12.5px; font-weight:800; color:var(--ink-3)}
   .field .hint{font-size:11.5px; color:var(--muted); font-weight:500; line-height:1.45}
   .row2{display:grid; gap:12px}
   @media (min-width:560px){ .row2{grid-template-columns:1fr 1fr} }
   .row3{display:grid; gap:12px}
   @media (min-width:640px){ .row3{grid-template-columns:repeat(3,1fr)} }
-  .seg{display:inline-flex; background:var(--paper-2); padding:3px; border-radius:9px; gap:2px; flex-wrap:wrap}
+  .seg{display:inline-flex; width:max-content; max-width:100%; background:var(--paper-2); padding:3px; border-radius:9px; gap:2px; flex-wrap:wrap}
   .seg button{padding:6px 11px; border-radius:7px; font-size:13px; font-weight:700; color:var(--muted)}
   .seg button[aria-pressed="true"]{background:#fff; color:var(--ink); box-shadow:var(--shadow-sm)}
   .check{display:flex; align-items:flex-start; gap:8px; font-size:13.5px; font-weight:600; color:var(--ink-3); line-height:1.45; cursor:pointer}
@@ -359,7 +360,7 @@
   .d-mini{margin-top:8px; font-size:8.2pt}
   .d-mini th,.d-mini td{padding:3px 5px}
   .d-foot{margin-top:9px; border-top:1px solid #bbb; padding-top:6px; font-size:7.4pt; color:#555; line-height:1.5; display:grid; gap:2px}
-  .d-sign{display:flex; justify-content:space-between; align-items:flex-end; margin-top:12px; font-size:8.4pt; color:#222}
+  .d-sign{display:flex; justify-content:space-between; align-items:flex-end; gap:24px; margin-top:14px; font-size:8.4pt; color:#222}
   .d-sign .box{display:grid; gap:2px; text-align:center; font-size:7.6pt; color:#555}
   .d-sign .box .ln{width:110px; border-bottom:1px solid #333; height:22px}
   .d-badge{display:inline-block; font-size:7.2pt; border:1px solid #111; padding:1px 5px; border-radius:3px; letter-spacing:.06em}
@@ -414,7 +415,7 @@
   @page{ size:A4; margin:10mm; }
   @media print{
     html,body{background:#fff !important}
-    .site-header,.hero,.sec:not(.app-sec),.site-footer,.app-hd,.tabs,.doc-toolbar,.modal,#toast,.no-print,.app-sec > .wrap > .sec-hd{display:none !important}
+    .site-header,.hero,.sec:not(.app-sec),.site-footer,.app-hd,.tabs,.doc-toolbar,.modal,#toast,.no-print,.app-sec > .wrap > .sec-hd,.app-wrap > .note{display:none !important}
     main,.sec{padding:0 !important; margin:0 !important}
     .app-wrap,.app,.view,.paper-stage{padding:0 !important; margin:0 !important; border:0 !important; box-shadow:none !important; background:#fff !important; border-radius:0 !important}
     .card,.app{border:0 !important}
@@ -722,7 +723,8 @@
           </div>
           <div class="row2" style="margin-top:12px">
             <div class="field"><label for="setBizNo">사업자등록번호 (선택)</label><input class="inp" id="setBizNo" type="text" maxlength="14" placeholder="000-00-00000"></div>
-            <div class="field"><label for="setPayDay">임금 지급일</label><input class="inp" id="setPayDay" type="text" maxlength="20" placeholder="예: 매월 10일"></div>
+            <div class="field"><label for="setPayDay">임금 지급일</label><input class="inp" id="setPayDay" type="text" maxlength="20" placeholder="예: 매월 10일">
+              <div class="hint">기본은 <b>익월</b> 지급으로 계산합니다(12월분 → 1월 10일). 당월에 지급하면 ‘당월’을 넣어 주세요.</div></div>
           </div>
           <div class="row2" style="margin-top:12px">
             <div class="field"><label for="setPayMethod">지급 방법</label><input class="inp" id="setPayMethod" type="text" maxlength="24" placeholder="예: 근로자 명의 계좌 이체"></div>
@@ -764,7 +766,7 @@
           <p class="note">문의 · 도입 상담: <a href="mailto:bridgeco31@gmail.com" style="text-decoration:underline"><b>bridgeco31@gmail.com</b></a></p>
         </section>
       </div>
-      <p class="note" style="text-align:center">이 도구의 계산 결과는 참고용입니다. 실제 임금 지급·신고 전에는 고용노동부·국세청 기준과 근로계약서를 확인하세요.</p>
+      <p class="note no-print" style="text-align:center">이 도구의 계산 결과는 참고용입니다. 실제 임금 지급·신고 전에는 고용노동부·국세청 기준과 근로계약서를 확인하세요.</p>
     </div>
   </section>
 
@@ -1773,6 +1775,20 @@
     });
     if (cur && state.employees.some(function (e) { return e.id === cur; })) sel.value = cur;
   }
+  function payDateText(month) {
+    var y = +month.slice(0, 4), m = +month.slice(5, 7);
+    var raw = (state.shop.payDay || '').trim() || '매월 10일';
+    var shift = /당월/.test(raw) ? 0 : 1;
+    var ny = y, nm = m + shift;
+    while (nm > 12) { nm -= 12; ny += 1; }
+    if (/말일|마지막/.test(raw)) {
+      var lastDay = new Date(ny, nm, 0).getDate();
+      return ny + '년 ' + nm + '월 ' + lastDay + '일';
+    }
+    var mm = raw.match(/\d{1,2}/);
+    var num = mm ? (+mm[0]) : 10;
+    return ny + '년 ' + nm + '월 ' + num + '일';
+  }
   function statementHTML(r) {
     var emp = r.emp, shop = state.shop;
     var month = state.ui.month;
@@ -1780,11 +1796,7 @@
     var lastDay = new Date(y, m, 0).getDate();
     var period = y + '년 ' + m + '월 1일 ~ ' + y + '년 ' + m + '월 ' + lastDay + '일';
     var coName = shop.name || '사업장명 미입력';
-    var payDay = (shop.payDay || '') ? (month.slice(0, 4) + '년 ' + m + '월 ' + (shop.payDay.replace(/[^0-9]/g, '') || '10') + '일') : (y + '년 ' + m + '월 10일');
-    if (/매월|매달/.test(shop.payDay || '')) {
-      var dnum = (shop.payDay || '').replace(/[^0-9]/g, '') || '10';
-      payDay = y + '년 ' + m + '월 ' + dnum + '일 지급';
-    }
+    var payDay = payDateText(month);
 
     var payRows = r.items.map(function (it) {
       return '<tr><td class="c">' + esc(it.label) + '</td><td class="calc">' + esc(it.calc) + '</td><td class="num">' + won(it.amount) + '</td></tr>';
@@ -1823,7 +1835,7 @@
       '</tbody></table>' +
       '<table class="d-tbl"><thead><tr><th style="width:24%">공제 항목</th><th>산출방법 / 산출내역</th><th style="width:22%">금액(원)</th></tr></thead><tbody>' +
       dedRows +
-      '<tr class="sum"><td class="c">공제 합계</td><td class="calc">지급 합계 − 공제 합계</td><td class="num">' + won(r.deductTotal) + '</td></tr>' +
+      '<tr class="sum"><td class="c">공제 합계</td><td class="calc">' + (r.emp.payType === 'insurance' ? '4대보험 및 소득세' : r.emp.payType === 'freelance' ? '3.3% 원천징수' : '공제 없음') + '</td><td class="num">' + won(r.deductTotal) + '</td></tr>' +
       '<tr class="net"><td class="c">실수령액</td><td class="calc" style="color:#ddd">' + esc(shop.payMethod || '계좌 이체') + '</td><td class="num">' + won(r.net) + '</td></tr>' +
       '</tbody></table>' +
       '</div>' +
@@ -1844,8 +1856,7 @@
       '</div>' +
       '<div class="d-sign">' +
       '<div class="box"><span>작성자(사업주)</span><span class="ln"></span><span>' + esc(shop.owner || '') + ' (인)</span></div>' +
-      '<div class="box"><span class="d-badge">근로자 확인</span></div>' +
-      '<div class="box"><span>근로자</span><span class="ln"></span><span>' + esc(emp.name || '') + ' (인)</span></div>' +
+      '<div class="box"><span class="d-badge">근로자 확인</span><span class="ln"></span><span>' + esc(emp.name || '') + ' (인)</span></div>' +
       '</div>' +
       '</div>';
   }
@@ -2068,7 +2079,8 @@
     save();
     closeModal('cellModal');
     renderAll();
-    toast(cellScope === 'template' ? '매주 반복 근무로 저장했습니다.' : '이 날짜만 적용했습니다.');
+    if ($('#cmActOn').checked) toast(cellActStatus === 'absent' ? '결근으로 기록했습니다.' : '실근무를 기록했습니다.');
+    else toast(cellScope === 'template' ? '매주 반복 근무로 저장했습니다.' : '이 날짜만 적용했습니다.');
   }
   function resetCell() {
     if (!cellTarget) return;
@@ -2435,6 +2447,9 @@
     weeklyMins: weeklyMins,
     weeklyHolidayMins: weeklyHolidayMins,
     shiftText: shiftText,
+    nightMin: nightMin,
+    durMin: durMin,
+    payDateText: payDateText,
     isPro: isPro,
     statement: function (id) {
       var emp = state.employees.filter(function (e) { return e.id === id; })[0] || state.employees[0];

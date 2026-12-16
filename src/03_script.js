@@ -697,6 +697,20 @@
     });
     if (cur && state.employees.some(function (e) { return e.id === cur; })) sel.value = cur;
   }
+  function payDateText(month) {
+    var y = +month.slice(0, 4), m = +month.slice(5, 7);
+    var raw = (state.shop.payDay || '').trim() || '매월 10일';
+    var shift = /당월/.test(raw) ? 0 : 1;
+    var ny = y, nm = m + shift;
+    while (nm > 12) { nm -= 12; ny += 1; }
+    if (/말일|마지막/.test(raw)) {
+      var lastDay = new Date(ny, nm, 0).getDate();
+      return ny + '년 ' + nm + '월 ' + lastDay + '일';
+    }
+    var mm = raw.match(/\d{1,2}/);
+    var num = mm ? (+mm[0]) : 10;
+    return ny + '년 ' + nm + '월 ' + num + '일';
+  }
   function statementHTML(r) {
     var emp = r.emp, shop = state.shop;
     var month = state.ui.month;
@@ -704,11 +718,7 @@
     var lastDay = new Date(y, m, 0).getDate();
     var period = y + '년 ' + m + '월 1일 ~ ' + y + '년 ' + m + '월 ' + lastDay + '일';
     var coName = shop.name || '사업장명 미입력';
-    var payDay = (shop.payDay || '') ? (month.slice(0, 4) + '년 ' + m + '월 ' + (shop.payDay.replace(/[^0-9]/g, '') || '10') + '일') : (y + '년 ' + m + '월 10일');
-    if (/매월|매달/.test(shop.payDay || '')) {
-      var dnum = (shop.payDay || '').replace(/[^0-9]/g, '') || '10';
-      payDay = y + '년 ' + m + '월 ' + dnum + '일 지급';
-    }
+    var payDay = payDateText(month);
 
     var payRows = r.items.map(function (it) {
       return '<tr><td class="c">' + esc(it.label) + '</td><td class="calc">' + esc(it.calc) + '</td><td class="num">' + won(it.amount) + '</td></tr>';
@@ -747,7 +757,7 @@
       '</tbody></table>' +
       '<table class="d-tbl"><thead><tr><th style="width:24%">공제 항목</th><th>산출방법 / 산출내역</th><th style="width:22%">금액(원)</th></tr></thead><tbody>' +
       dedRows +
-      '<tr class="sum"><td class="c">공제 합계</td><td class="calc">지급 합계 − 공제 합계</td><td class="num">' + won(r.deductTotal) + '</td></tr>' +
+      '<tr class="sum"><td class="c">공제 합계</td><td class="calc">' + (r.emp.payType === 'insurance' ? '4대보험 및 소득세' : r.emp.payType === 'freelance' ? '3.3% 원천징수' : '공제 없음') + '</td><td class="num">' + won(r.deductTotal) + '</td></tr>' +
       '<tr class="net"><td class="c">실수령액</td><td class="calc" style="color:#ddd">' + esc(shop.payMethod || '계좌 이체') + '</td><td class="num">' + won(r.net) + '</td></tr>' +
       '</tbody></table>' +
       '</div>' +
@@ -768,8 +778,7 @@
       '</div>' +
       '<div class="d-sign">' +
       '<div class="box"><span>작성자(사업주)</span><span class="ln"></span><span>' + esc(shop.owner || '') + ' (인)</span></div>' +
-      '<div class="box"><span class="d-badge">근로자 확인</span></div>' +
-      '<div class="box"><span>근로자</span><span class="ln"></span><span>' + esc(emp.name || '') + ' (인)</span></div>' +
+      '<div class="box"><span class="d-badge">근로자 확인</span><span class="ln"></span><span>' + esc(emp.name || '') + ' (인)</span></div>' +
       '</div>' +
       '</div>';
   }
@@ -992,7 +1001,8 @@
     save();
     closeModal('cellModal');
     renderAll();
-    toast(cellScope === 'template' ? '매주 반복 근무로 저장했습니다.' : '이 날짜만 적용했습니다.');
+    if ($('#cmActOn').checked) toast(cellActStatus === 'absent' ? '결근으로 기록했습니다.' : '실근무를 기록했습니다.');
+    else toast(cellScope === 'template' ? '매주 반복 근무로 저장했습니다.' : '이 날짜만 적용했습니다.');
   }
   function resetCell() {
     if (!cellTarget) return;
@@ -1359,6 +1369,9 @@
     weeklyMins: weeklyMins,
     weeklyHolidayMins: weeklyHolidayMins,
     shiftText: shiftText,
+    nightMin: nightMin,
+    durMin: durMin,
+    payDateText: payDateText,
     isPro: isPro,
     statement: function (id) {
       var emp = state.employees.filter(function (e) { return e.id === id; })[0] || state.employees[0];
