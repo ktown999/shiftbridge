@@ -1268,11 +1268,10 @@
     var base = +state.shop.holiday || 0;
     var inWeek = addDays(startOfWeek(d), 0);
     /* 그 주에 이 날짜만 휴무가 된 경우도 반영 */
-    var offs = [];
+    var offs = {};
     for (var i = 0; i < 7; i++) {
       var dd = addDays(inWeek, i);
-      var p = plannedFor(emp, dd);
-      offs.push(p.off);
+      offs[dd.getDay()] = plannedFor(emp, dd).off;
     }
     if (offs[base]) return base;
     for (var j = 1; j <= 6; j++) { var w = (base + j) % 7; if (offs[w]) return w; }
