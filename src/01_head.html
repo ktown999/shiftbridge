@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>시프트브릿지 ShiftBridge — 주휴수당·연장수당 자동 계산, 주간 근무표·임금명세서</title>
-<meta name="description" content="시급제 직원 2~20명 매장용. 요일별 출퇴근 시간만 넣으면 주 15시간 주휴수당, 연장·야간·휴일 가산수당, 4대보험·3.3% 공제까지 자동 계산하고 법정 임금명세서를 A4로 바로 출력합니다. 설치·회원가입 없이 브라우저에서 무료 2명.">
+<meta name="description" content="시급제 직원 2~20명 매장용. 요일별 출퇴근 시간만 넣으면 주 15시간 주휴수당, 연장·야간·휴일 가산수당, 4대보험·3.3% 공제를 산출식과 함께 계산하고 법정 임금명세서를 A4로 출력합니다. 회원가입·서버 전송 없이 이 브라우저에서만 계산하며 무료 5명.">
 <meta name="keywords" content="주휴수당 계산, 주휴수당 계산기, 연장수당, 야간수당, 휴일수당, 주간 근무표, 시프트, 알바 스케줄, 임금명세서, 급여명세서 양식, 급여 계산, 4대보험 계산, 3.3% 원천징수, 소상공인 급여관리, 시프트브릿지, 코어브릿지">
 <meta name="author" content="COREBRIDGE">
 <meta name="robots" content="index,follow">
@@ -14,14 +14,14 @@
 <meta property="og:site_name" content="COREBRIDGE 시프트브릿지">
 <meta property="og:locale" content="ko_KR">
 <meta property="og:title" content="시프트브릿지 ShiftBridge — 근무표 짜면 급여·주휴수당이 같이 나옵니다">
-<meta property="og:description" content="요일별 출퇴근만 입력하면 주휴수당·연장·야간·휴일 가산수당과 4대보험 공제가 자동 계산되고, 법정 임금명세서 A4 출력까지. 설치 없는 브라우저 도구, 무료 2명.">
+<meta property="og:description" content="요일별 출퇴근만 입력하면 주휴수당·연장·야간·휴일 가산수당과 4대보험 공제가 산출식과 함께 계산되고, 법정 임금명세서 A4 출력까지. 회원가입·서버 전송 없는 브라우저 도구, 무료 5명.">
 <meta property="og:url" content="https://ktown999.github.io/shiftbridge/">
 <meta property="og:image" content="https://ktown999.github.io/shiftbridge/assets/corebridge_card.png">
 <meta property="og:image:width" content="1080">
 <meta property="og:image:height" content="510">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="시프트브릿지 ShiftBridge — 주휴수당·연장수당 자동 계산·임금명세서">
-<meta name="twitter:description" content="시급제 매장 근무표·급여·임금명세서를 한 화면에서. 브라우저 로컬 실행, 무료 2명.">
+<meta name="twitter:description" content="시급제 매장 근무표·급여·임금명세서를 한 화면에서. 브라우저 로컬 실행, 무료 5명.">
 <meta name="twitter:image" content="https://ktown999.github.io/shiftbridge/assets/corebridge_card.png">
 <link rel="icon" type="image/png" href="assets/corebridge_logo.png">
 <link rel="apple-touch-icon" href="assets/corebridge_logo.png">
@@ -37,7 +37,7 @@
   "publisher": { "@type": "Organization", "name": "코어브릿지 COREBRIDGE", "email": "bridgeco31@gmail.com" },
   "offers": [
     { "@type": "Offer", "name": "Starter", "price": "0", "priceCurrency": "KRW" },
-    { "@type": "Offer", "name": "Pro", "price": "14900", "priceCurrency": "KRW" }
+    { "@type": "Offer", "name": "Pro", "price": "9900", "priceCurrency": "KRW" }
   ],
   "featureList": [
     "주간·월간 근무표 편성과 카카오톡 공유 텍스트 복사",
@@ -130,6 +130,11 @@
   .hero-meta{display:flex; flex-wrap:wrap; gap:8px 18px; margin-top:18px; font-size:13.5px; color:var(--muted)}
   .hero-meta span{display:inline-flex; align-items:center; gap:6px}
   .hero-meta span::before{content:"✓"; color:var(--ok); font-weight:800}
+  .hero-why{display:grid; gap:8px; margin-top:20px}
+  @media (min-width:640px){ .hero-why{grid-template-columns:repeat(3,1fr); gap:9px} }
+  .hero-why li{background:#fff; border:1px solid var(--line); border-radius:12px; padding:11px 12px; box-shadow:var(--shadow-sm)}
+  .hero-why b{display:block; color:var(--ink); font-size:13.5px; font-weight:800; margin-bottom:3px}
+  .hero-why span{display:block; font-size:12.4px; color:#5a6a62; line-height:1.5}
 
   /* hero board card */
   .board{background:#fff; border:1px solid var(--line); border-radius:20px; box-shadow:var(--shadow); overflow:hidden}
@@ -180,6 +185,12 @@
   .plan-pill.pro{color:#fff; background:var(--ink); border-color:var(--ink)}
   .plan-pill button{font-size:12px; color:var(--amber-d); font-weight:800; text-decoration:underline}
   .plan-pill.pro button{color:#f0d7a6}
+  .store-picker{border:1px solid var(--line); background:#fff; border-radius:7px; font-size:13px; font-weight:700; padding:4px 6px; max-width:150px}
+  .store-list{display:grid; gap:8px}
+  .store-row{display:flex; align-items:center; gap:10px; padding:10px 12px; border:1px solid var(--line); border-radius:10px; background:#fff; font-size:13.5px}
+  .store-row.on{border-color:var(--sage-2); background:#fbfcfb}
+  .store-row .nm{font-weight:800; flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap}
+  .store-row .mt{color:var(--muted); font-size:12.5px; white-space:nowrap}
 
   .tabs{display:flex; gap:4px; padding:8px 10px; border-bottom:1px solid var(--line-2); overflow-x:auto; scrollbar-width:none; background:#fff}
   .tabs::-webkit-scrollbar{display:none}

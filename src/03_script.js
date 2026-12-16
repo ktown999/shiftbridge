@@ -9,9 +9,10 @@
     KEY: 'shiftbridge.v1',
     CHECKOUT_URL: '',                     /* 결제 링크가 나오면 여기에 연결 */
     EMAIL: 'bridgeco31@gmail.com',
-    FREE_EMPLOYEES: 2,
-    PRO_PRICE: 14900,
-    TRIAL_DAYS: 14,
+    FREE_EMPLOYEES: 5,
+    FREE_STORES: 1,
+    PRO_PRICE: 9900,
+    TRIAL_DAYS: 30,
     /* 2026년 근로자 부담 요율 */
     RATE: { pension: 0.0475, health: 0.03595, ltcOfHealth: 0.1314, employ: 0.009 },
     /* 사업주 부담(참고) */
@@ -76,49 +77,106 @@
     }
     return s;
   }
+  function defaultShop() {
+    return {
+      name: '', owner: '', bizNo: '', size5: true, holiday: 0, weekStart: 1,
+      payDay: '매월 10일', payMethod: '근로자 명의 계좌 이체', minWage: 10700
+    };
+  }
+  /* 한 매장 = 사업장 정보 + 직원 + 근무 기록 + 직접 입력 소득세 */
+  function newStore() {
+    return {
+      id: 's' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+      shop: defaultShop(), employees: [], records: {}, tax: {}
+    };
+  }
   function defaultState() {
     var now = new Date();
+    var st = newStore();
     return {
       v: 1,
-      shop: {
-        name: '', owner: '', bizNo: '', size5: true, holiday: 0, weekStart: 1,
-        payDay: '매월 10일', payMethod: '근로자 명의 계좌 이체', minWage: 10700
-      },
-      employees: [],
-      records: {},        /* 'empId|YYYY-MM-DD' -> { plan:{off,start,end,breakMin}, act:{status,start,end,breakMin} } */
-      tax: {},            /* 'empId|YYYY-MM' -> 소득세 직접 입력값 */
+      shop: st.shop,
+      employees: st.employees,
+      records: st.records,   /* 'empId|YYYY-MM-DD' -> { plan:{off,start,end,breakMin}, act:{status,start,end,breakMin} } */
+      tax: st.tax,           /* 'empId|YYYY-MM' -> 소득세 직접 입력값 */
+      stores: [st],
+      storeId: st.id,
       trialStart: null,
       ui: { view: 'emp', weekStart: ymd(startOfWeek(now)), month: now.getFullYear() + '-' + pad(now.getMonth() + 1) }
     };
   }
   var state = defaultState();
 
+  /* 위쪽 shop·employees·records·tax 는 늘 '지금 보고 있는 매장'의 자료를 가리킨다. */
+  function activeStore() {
+    var list = state.stores || [];
+    for (var i = 0; i < list.length; i++) if (list[i].id === state.storeId) return list[i];
+    return list[0] || null;
+  }
+  function syncStore() {
+    var st = activeStore();
+    if (!st) return;
+    st.shop = state.shop; st.employees = state.employees; st.records = state.records; st.tax = state.tax;
+  }
+  function useStore(id) {
+    syncStore();
+    var list = state.stores || [];
+    var st = null;
+    for (var i = 0; i < list.length; i++) if (list[i].id === id) st = list[i];
+    if (!st) return false;
+    state.storeId = st.id;
+    state.shop = st.shop; state.employees = st.employees; state.records = st.records; state.tax = st.tax;
+    return true;
+  }
+
+  function storeFrom(raw) {
+    var st = newStore();
+    if (!raw || typeof raw !== 'object') return st;
+    if (raw.id) st.id = String(raw.id);
+    if (raw.shop) for (var k in st.shop) if (Object.prototype.hasOwnProperty.call(raw.shop, k)) st.shop[k] = raw.shop[k];
+    st.employees = Array.isArray(raw.employees) ? raw.employees : [];
+    st.records = raw.records && typeof raw.records === 'object' ? raw.records : {};
+    st.tax = raw.tax && typeof raw.tax === 'object' ? raw.tax : {};
+    return st;
+  }
   function migrate(o) {
     var s = defaultState();
     if (!o || typeof o !== 'object') return s;
-    if (o.shop) for (var k in s.shop) if (Object.prototype.hasOwnProperty.call(o.shop, k)) s.shop[k] = o.shop[k];
-    s.employees = Array.isArray(o.employees) ? o.employees : [];
-    s.employees.forEach(function (e) {
-      e.id = e.id || uid();
-      e.wage = +e.wage || 0;
-      e.dependents = +e.dependents || 1;
-      if (!e.shift || typeof e.shift !== 'object') e.shift = defaultShift([0, 6]);
-      for (var w = 0; w < 7; w++) {
-        if (!e.shift[w]) e.shift[w] = { off: true, start: '09:00', end: '18:00', breakMin: 60 };
-        e.shift[w].breakMin = +e.shift[w].breakMin || 0;
-      }
-      if (!Array.isArray(e.allowances)) e.allowances = [];
-      if (!e.weekly) e.weekly = 'auto';
-      if (!e.payType) e.payType = 'insurance';
+    var list = [];
+    if (Array.isArray(o.stores) && o.stores.length) {
+      o.stores.forEach(function (raw) { list.push(storeFrom(raw)); });
+    }
+    if (!list.length) {
+      /* 예전 형식(매장 하나) 백업 파일도 그대로 살린다 */
+      list.push(storeFrom({ shop: o.shop, employees: o.employees, records: o.records, tax: o.tax }));
+    }
+    var use = list[0];
+    if (o.storeId) list.forEach(function (st) { if (st.id === o.storeId) use = st; });
+    s.stores = list;
+    s.storeId = use.id;
+    s.shop = use.shop; s.employees = use.employees; s.records = use.records; s.tax = use.tax;
+    s.stores.forEach(function (st) {
+      st.employees.forEach(function (e) {
+        e.id = e.id || uid();
+        e.wage = +e.wage || 0;
+        e.dependents = +e.dependents || 1;
+        if (!e.shift || typeof e.shift !== 'object') e.shift = defaultShift([0, 6]);
+        for (var w = 0; w < 7; w++) {
+          if (!e.shift[w]) e.shift[w] = { off: true, start: '09:00', end: '18:00', breakMin: 60 };
+          e.shift[w].breakMin = +e.shift[w].breakMin || 0;
+        }
+        if (!Array.isArray(e.allowances)) e.allowances = [];
+        if (!e.weekly) e.weekly = 'auto';
+        if (!e.payType) e.payType = 'insurance';
+      });
     });
-    s.records = o.records && typeof o.records === 'object' ? o.records : {};
-    s.tax = o.tax && typeof o.tax === 'object' ? o.tax : {};
     s.trialStart = o.trialStart || null;
     if (o.ui && o.ui.month) s.ui.month = o.ui.month;
     if (o.ui && o.ui.view) s.ui.view = o.ui.view;
     return s;
   }
   function save() {
+    syncStore();
     try { localStorage.setItem(CFG.KEY, JSON.stringify(state)); }
     catch (err) { toast('저장 공간이 부족합니다. 백업 후 초기화해 주세요.'); }
   }
@@ -362,11 +420,12 @@
   /* ---------------- plan modal ---------------- */
   var planReason = 'manual';
   var PLAN_COPY = {
-    employee: { title: '직원 3명부터는 Pro입니다', sub: '지금 추가하려는 직원은 아직 저장되지 않았습니다', lead: 'Starter는 직원 2명까지 무료입니다. Pro로 올리면 직원 수 제한 없이 근무표·급여·명세서를 관리할 수 있습니다. 14일 체험으로 먼저 확인해 보세요.' },
-    bulk: { title: '임금명세서 일괄 출력', sub: 'Pro 기능입니다', lead: '직원 전원의 명세서를 한 번에 인쇄·PDF로 저장하는 기능입니다. Pro에서 사용할 수 있고, 14일 체험으로 그대로 써볼 수 있습니다.' },
+    employee: { title: '직원 6명부터는 Pro입니다', sub: '지금 추가하려는 직원은 아직 저장되지 않았습니다', lead: 'Starter는 직원 5명까지 무료입니다. Pro로 올리면 직원 수 제한 없이 근무표·급여·명세서를 관리할 수 있습니다. 30일 체험으로 먼저 확인해 보세요.' },
+    bulk: { title: '임금명세서 일괄 출력', sub: 'Pro 기능입니다', lead: '직원 전원의 명세서를 한 번에 인쇄·PDF로 저장하는 기능입니다. Pro에서 사용할 수 있고, 30일 체험으로 그대로 써볼 수 있습니다.' },
     backup: { title: '백업 · 복원', sub: 'Pro 기능입니다', lead: 'JSON/CSV 백업으로 다른 기기에서도 같은 자료를 이어 쓸 수 있습니다. Pro에 포함된 기능입니다.' },
     csv: { title: 'CSV 내보내기', sub: 'Pro 기능입니다', lead: '이 달 급여 계산 결과를 엑셀에서 열 수 있는 CSV로 내보냅니다. Pro에 포함된 기능입니다.' },
-    manual: { title: 'Pro 플랜', sub: '직원 무제한으로 관리하기', lead: '직원 3명 이상, 명세서 일괄 출력, CSV·JSON 백업까지. 결제 없이 14일 체험으로 먼저 써보세요.' }
+    store: { title: '매장 추가는 Pro입니다', sub: 'Starter는 매장 1개까지 쓸 수 있습니다', lead: 'Pro로 올리면 매장을 여러 개 관리할 수 있습니다. 매장마다 직원·근무표·급여가 따로 저장되고, 명세서도 매장별로 인쇄됩니다. 30일 체험으로 먼저 확인해 보세요.' },
+    manual: { title: 'Pro 플랜', sub: '직원 무제한 · 매장 여러 개', lead: '직원 6명 이상, 매장 여러 개 관리, 명세서 일괄 출력, CSV·JSON 백업까지. 결제 없이 30일 체험으로 먼저 써보세요.' }
   };
   function openPlan(reason) {
     planReason = reason || 'manual';
@@ -398,7 +457,7 @@
     save();
     closeModal('planModal');
     renderAll();
-    toast('14일 체험을 시작했습니다. Pro 기능을 모두 쓸 수 있습니다.');
+    toast('30일 체험을 시작했습니다. Pro 기능을 모두 쓸 수 있습니다.');
   }
 
   /* ---------------- modal helpers ---------------- */
@@ -440,12 +499,82 @@
 
   function renderAll() {
     renderShopFields();
+    renderStores();
     renderPlanPill();
     renderEmpList();
     renderShift();
     renderPay();
     renderDoc();
     $('#tabEmpCount').textContent = state.employees.length;
+  }
+
+  /* ---------------- stores (다매장) ---------------- */
+  function storeName(st) { return (st && st.shop && st.shop.name) ? st.shop.name : '이름 없는 매장'; }
+  function renderStores() {
+    syncStore();
+    var active = activeStore();
+    if ($('#storeActiveName')) $('#storeActiveName').textContent = active ? storeName(active) : '—';
+    var list = $('#storeList');
+    if (list) {
+      list.innerHTML = '';
+      state.stores.forEach(function (st) {
+        var on = st.id === state.storeId;
+        var row = document.createElement('div');
+        row.className = 'store-row' + (on ? ' on' : '');
+        row.innerHTML = '<span class="nm">' + esc(storeName(st)) + '</span>' +
+          '<span class="mt">직원 ' + (st.employees || []).length + '명' + (on ? ' · 보고 있는 매장' : '') + '</span>' +
+          (on ? '' : '<button class="btn btn-outline btn-sm" type="button" data-store="' + esc(st.id) + '">이 매장으로</button>') +
+          ((on && state.stores.length > 1) ? '<button class="btn btn-outline btn-sm" type="button" data-store-del="' + esc(st.id) + '" style="color:var(--danger)">삭제</button>' : '');
+        list.appendChild(row);
+      });
+    }
+    var picker = $('#storePicker');
+    if (picker) {
+      picker.innerHTML = '';
+      state.stores.forEach(function (st) {
+        var o = document.createElement('option');
+        o.value = st.id;
+        o.textContent = storeName(st);
+        if (st.id === state.storeId) o.selected = true;
+        picker.appendChild(o);
+      });
+      picker.hidden = state.stores.length < 2;
+    }
+  }
+  function addStore() {
+    if (!isPro() && state.stores.length >= CFG.FREE_STORES) { openPlan('store'); return; }
+    syncStore();
+    var st = newStore();
+    state.stores.push(st);
+    state.storeId = st.id;
+    state.shop = st.shop; state.employees = st.employees; state.records = st.records; state.tax = st.tax;
+    save();
+    renderAll();
+    setView('set');
+    toast('매장을 추가했습니다. 매장 이름부터 넣어 주세요.');
+  }
+  function switchStore(id) {
+    if (!useStore(id)) return;
+    save();
+    renderAll();
+    setView('emp');
+    toast(storeName(activeStore()) + ' 매장으로 바꿨습니다.');
+  }
+  function removeStore(id) {
+    if (state.stores.length < 2) return;
+    confirmBox('매장 삭제', '이 매장의 직원·근무표·급여 자료가 함께 지워집니다. 되돌릴 수 없습니다.', '삭제', function () {
+      syncStore();
+      var rest = state.stores.filter(function (st) { return st.id !== id; });
+      if (!rest.length) return;
+      state.stores = rest;
+      if (state.storeId === id) {
+        state.storeId = rest[0].id;
+        state.shop = rest[0].shop; state.employees = rest[0].employees; state.records = rest[0].records; state.tax = rest[0].tax;
+      }
+      save();
+      renderAll();
+      toast('매장을 삭제했습니다.');
+    });
   }
 
   function renderPlanPill() {
@@ -487,7 +616,7 @@
     $('#empCountText').textContent = n + '명';
     $('#empLimitNote').innerHTML = isPro()
       ? 'Pro 체험 중 — 직원 수 제한이 없습니다.'
-      : 'Starter는 직원 <b>2명</b>까지 무료입니다. 3명째부터 Pro(또는 14일 체험)가 필요합니다.';
+      : 'Starter는 직원 <b>5명</b>까지 무료입니다. 6명째부터 Pro(또는 30일 체험)가 필요합니다.';
 
     if (!n) {
       var emp = document.createElement('div');
@@ -1157,9 +1286,9 @@
     $('#shopNameInput').addEventListener('input', function () {
       state.shop.name = this.value;
       $('#setShopName').value = this.value;
-      save(); renderPlanPill(); renderDoc();
+      save(); renderPlanPill(); renderDoc(); renderStores();
     });
-    $('#setShopName').addEventListener('input', function () { state.shop.name = this.value; $('#shopNameInput').value = this.value; save(); renderDoc(); });
+    $('#setShopName').addEventListener('input', function () { state.shop.name = this.value; $('#shopNameInput').value = this.value; save(); renderDoc(); renderStores(); });
     $('#setOwner').addEventListener('input', function () { state.shop.owner = this.value; save(); renderDoc(); });
     $('#setBizNo').addEventListener('input', function () { state.shop.bizNo = this.value; save(); renderDoc(); });
     $('#setPayDay').addEventListener('input', function () { state.shop.payDay = this.value; save(); renderDoc(); });
@@ -1167,6 +1296,16 @@
     $('#setSize5').addEventListener('change', function () { state.shop.size5 = this.value === '1'; save(); renderPay(); renderDoc(); renderShift(); });
     $('#setHoliday').addEventListener('change', function () { state.shop.holiday = +this.value; save(); renderPay(); renderDoc(); renderShift(); });
     $('#setMinWage').addEventListener('change', function () { state.shop.minWage = +this.value; save(); renderEmpList(); if (draft) updateWageHint(); });
+
+    /* stores */
+    $('#btnAddStore').addEventListener('click', addStore);
+    $('#storeList').addEventListener('click', function (e) {
+      var b = e.target.closest('[data-store]');
+      if (b) { switchStore(b.dataset.store); return; }
+      var d = e.target.closest('[data-store-del]');
+      if (d) removeStore(d.dataset.storeDel);
+    });
+    $('#storePicker').addEventListener('change', function () { switchStore(this.value); });
 
     /* employee add */
     $('#btnAddEmp').addEventListener('click', function () {
@@ -1310,7 +1449,7 @@
     $('#btnGoPro').addEventListener('click', function () { openPlan('manual'); });
     $('#planPillBtn').addEventListener('click', function () {
       if (isPro()) {
-        confirmBox('체험 해지', '체험을 지금 끝내면 Starter(직원 2명·명세서 1명씩)로 돌아갑니다. 저장된 자료는 남습니다.', '해지', function () {
+        confirmBox('체험 해지', '체험을 지금 끝내면 Starter(직원 5명·매장 1개·명세서 1명씩)로 돌아갑니다. 저장된 자료는 남습니다.', '해지', function () {
           state.trialStart = null;
           save(); renderAll(); toast('체험을 종료했습니다.');
         });
@@ -1378,7 +1517,10 @@
       return emp ? statementHTML(payroll(emp, state.ui.month)) : '';
     },
     fillSample: fillSample,
-    openPlan: openPlan
+    openPlan: openPlan,
+    activeStore: activeStore,
+    addStore: addStore,
+    switchStore: switchStore
   };
 })();
 </script>
