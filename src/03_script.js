@@ -552,22 +552,25 @@
     $('#wkRange').textContent = (first.getMonth() + 1) + '/' + first.getDate() + '(' + DAYS[first.getDay()] + ') ~ ' +
       (last.getMonth() + 1) + '/' + last.getDate() + '(' + DAYS[last.getDay()] + ')';
     grid.innerHTML = '';
+    var sg = document.createElement('div');
+    sg.className = 'sg';
+    grid.appendChild(sg);
 
     var head = '<div class="sg-h first">직원</div>';
     dates.forEach(function (d) {
       var cls = 'sg-h' + (d.getDay() === 0 ? ' sun' : '');
       head += '<div class="' + cls + '">' + DAYS[d.getDay()] + '<span class="d">' + (d.getMonth() + 1) + '/' + d.getDate() + '</span></div>';
     });
-    grid.insertAdjacentHTML('beforeend', head);
+    sg.insertAdjacentHTML('beforeend', head);
 
     if (!state.employees.length) {
-      grid.insertAdjacentHTML('beforeend', '<div class="sg-n">직원 없음</div><div class="sg-c" style="grid-column:span 7; padding:18px; text-align:center; color:var(--muted); font-size:13px">직원을 먼저 추가해 주세요.</div>');
+      sg.insertAdjacentHTML('beforeend', '<div class="sg-n">직원 없음</div><div class="sg-c" style="grid-column:span 7; padding:18px; text-align:center; color:var(--muted); font-size:13px">직원을 먼저 추가해 주세요.</div>');
     }
 
     var totalMins = 0, totalPay = 0, totalHol = 0, totalExtra = 0, overWarn = [];
     state.employees.forEach(function (emp) {
       var wkMins = 0, wkExtra = 0;
-      grid.insertAdjacentHTML('beforeend', '<div class="sg-n">' + esc(emp.name || '이름 없음') + '<small>주 ' + hLabel(weeklyMins(emp)) + 'h · ' + won(emp.wage) + '원</small></div>');
+      sg.insertAdjacentHTML('beforeend', '<div class="sg-n">' + esc(emp.name || '이름 없음') + '<small>주 ' + hLabel(weeklyMins(emp)) + 'h · ' + won(emp.wage) + '원</small></div>');
       dates.forEach(function (d) {
         var plan = plannedFor(emp, d);
         var act = actFor(emp, d);
@@ -581,7 +584,7 @@
           wkExtra += ex;
           sub = hLabel(plan.mins) + 'h +' + hLabel(ex) + 'h';
         }
-        grid.insertAdjacentHTML('beforeend',
+        sg.insertAdjacentHTML('beforeend',
           '<div class="sg-c"><button type="button" class="' + cls + '" data-cell="' + emp.id + '|' + ymd(d) + '" aria-label="' + esc(emp.name) + ' ' + (d.getMonth() + 1) + '월' + d.getDate() + '일 근무 수정">' +
           esc(label) + (act ? '<span class="dot-act" aria-hidden="true"></span>' : '') + '<span class="b">' + esc(sub) + '</span></button></div>');
       });
