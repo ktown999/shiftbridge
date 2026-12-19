@@ -439,4 +439,26 @@
   }
   @media (prefers-reduced-motion:reduce){ *{transition:none !important; animation:none !important; scroll-behavior:auto} }
 </style>
+<!-- COREBRIDGE 결과 하단 CTA — 공용 (국내 웹툴 10종) -->
+<style id="cb-cta-style">
+.cb-cta{margin:18px auto 0;max-width:760px;padding:18px 16px;border:1px solid #d9dfeb;border-radius:16px;background:#fff;box-shadow:0 2px 10px rgba(16,24,40,.06);line-height:1.5;text-align:left;box-sizing:border-box}
+.cb-cta *{box-sizing:border-box}
+.cb-cta-kicker{display:inline-block;margin:0 0 8px;padding:3px 10px;border-radius:999px;background:#eef3ff;color:#1e4fd7;font-size:12px;font-weight:700;letter-spacing:-.01em}
+.cb-cta-title{margin:0 0 8px;font-size:20px;font-weight:800;letter-spacing:-.03em;color:#0f172a;word-break:keep-all;line-height:1.35}
+.cb-cta-sub{margin:0 0 14px;font-size:15px;color:#334155;word-break:keep-all}
+.cb-cta-btn{display:block;width:100%;padding:14px 16px;border-radius:12px;background:#1e4fd7;color:#fff !important;font-size:17px;font-weight:800;text-align:center;text-decoration:none !important;word-break:keep-all}
+.cb-cta-btn:hover,.cb-cta-btn:focus{background:#173fb0}
+.cb-cta-trust{margin:9px 0 0;font-size:12.5px;color:#64748b;word-break:keep-all}
+.cb-cta-alt{margin:10px 0 0;font-size:13.5px;font-weight:600;word-break:keep-all}
+.cb-cta-alt a{color:#1e4fd7;text-decoration:underline;text-underline-offset:2px}
+@media (min-width:700px){.cb-cta-btn{display:inline-block;width:auto;min-width:260px}}
+@media print{.cb-cta{display:none !important}}
+</style>
+<!-- COREBRIDGE 모바일 가독성·탭 보완 (2026-12-19 QA) — 최소 12px 글자, 40px 탭 -->
+<style id="cb-qa-mobile">
+@media (max-width:640px){
+  .mini,.hint,.tiny,.cap,.pill,.badge,.tag,.fine,.note,.asof,.src,.lbl,.count,.lead,.pdesc,.brand-foot,.cb-cross,.kicker,.field>span,.trust li,.hintline span,.bcard p,.disc,.foot-row,.sheet-foot,.bd-legend span,.bd-d,.kpi .l,.f-top .lbl,.f-bot span,.faq details .src,.brand span,.board .chip,#tabEmpCount,.kpi small{font-size:12px !important;line-height:1.45}
+  header.site-header a.brand,.hd-cta .btn{min-height:40px}
+}
+</style>
 </head>

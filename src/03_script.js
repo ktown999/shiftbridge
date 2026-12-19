@@ -444,6 +444,8 @@
       a.rel = 'noopener';
       a.textContent = '결제하고 Pro 시작';
       slot.appendChild(a);
+    } else {
+      slot.innerHTML = '<p style="margin:0 0 10px;font-size:13px;font-weight:600;color:#64748b">결제 연결 준비 중 · 지금은 이메일 신청 또는 30일 무료 체험으로 시작합니다.</p>';
     }
     var trialBtn = $('#trialBtn');
     trialBtn.hidden = isPro();
@@ -1524,6 +1526,33 @@
     addStore: addStore,
     switchStore: switchStore
   };
+})();
+</script>
+<!-- COREBRIDGE 크몽 링크 자동 교체 — 승인된 gig만 live:true로 바꾸면 전체 버튼이 /gig/{id}로 바뀐다 -->
+<script id="cb-cta-link">
+window.CB_KMONG = {
+  profile: "https://kmong.com/@%EC%BD%94%EC%96%B4%EB%B8%8C%EB%A6%BF%EC%A7%80",
+  gigs: {
+    "933024": { live: true,  name: "1인사업자 장부/세금/인보이스 엑셀 + HTML 앱" },
+    "934341": { live: false, name: "스마트스토어 쿠팡 정산 마진 엑셀 + 오프라인 계산기" },
+    "934348": { live: false, name: "배달 메뉴 원가 정산 엑셀 + 3사 실수령 계산기" },
+    "941859": { live: false, name: "숙소 안내문 하우스룰 명부 5개 언어" },
+    "941899": { live: false, name: "배달 원가 진단 적정가 해석 리포트" }
+  }
+};
+(function(){
+  var cfg = window.CB_KMONG;
+  function sync(){
+    document.querySelectorAll('a[data-kmong-id]').forEach(function(a){
+      var id = a.getAttribute('data-kmong-id');
+      var g = cfg.gigs[id];
+      a.href = (g && g.live) ? ('https://kmong.com/gig/' + id) : cfg.profile;
+    });
+  }
+  sync();
+  if (window.MutationObserver && document.documentElement) {
+    new MutationObserver(sync).observe(document.documentElement, { childList: true, subtree: true });
+  }
 })();
 </script>
 </body>
