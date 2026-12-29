@@ -1534,10 +1534,10 @@ window.CB_KMONG = {
   profile: "https://kmong.com/@%EC%BD%94%EC%96%B4%EB%B8%8C%EB%A6%BF%EC%A7%80",
   gigs: {
     "933024": { live: true,  name: "1인사업자 장부/세금/인보이스 엑셀 + HTML 앱" },
-    "934341": { live: false, name: "스마트스토어 쿠팡 정산 마진 엑셀 + 오프라인 계산기" },
-    "934348": { live: false, name: "배달 메뉴 원가 정산 엑셀 + 3사 실수령 계산기" },
-    "941859": { live: false, name: "숙소 안내문 하우스룰 명부 5개 언어" },
-    "941899": { live: false, name: "배달 원가 진단 적정가 해석 리포트" }
+    "934341": { live: true,  name: "스마트스토어 쿠팡 정산 마진 엑셀 + 오프라인 계산기" },
+    "934348": { live: true,  name: "배달 메뉴 원가 정산 엑셀 + 3사 실수령 계산기" },
+    "941859": { live: true,  name: "숙소 안내문 하우스룰 명부 5개 언어" },
+    "941899": { live: true,  name: "배달 원가 진단 적정가 해석 리포트" }
   }
 };
 (function(){
